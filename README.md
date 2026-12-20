@@ -24,9 +24,11 @@ The text on the watch face is in French.
 
 ## Install
 
-There is no prebuilt download: you build the watch face, then copy it to the watch over USB.
+For the epix (Gen 2), download `cadran.prg` from the [latest release](https://github.com/alarboulletmarin/cadran-epix2/releases/latest), then go straight to [Copy to the watch](#copy-to-the-watch). For the epix Pro, or to change the watch face, build it yourself.
 
-### 1. Set up the tools (once)
+### Build it yourself
+
+#### 1. Set up the tools (once)
 
 You need Java, `make`, OpenSSL and a free Garmin account.
 
@@ -48,18 +50,18 @@ connect-iq-sdk-manager sdk set '^8'
 connect-iq-sdk-manager device download --manifest=manifest.xml --include-fonts
 ```
 
-### 2. Build
+#### 2. Build
 
 ```bash
 make build                         # epix (Gen 2)
 make build DEVICE=epix2pro47mm     # epix Pro 47 mm
 ```
 
-This creates `bin/cadran.prg`. The first build also creates a signing key in `~/.connectiq/`. **Back that key up**: updates have to be signed with the same one.
+This creates `bin/cadran.prg`. The first build also creates a signing key in `~/.connectiq/`. Back that key up: Garmin asks for the same one to publish updates of an app.
 
-### 3. Copy to the watch
+### Copy to the watch
 
-Plug the watch in over USB and copy `bin/cadran.prg` into its `GARMIN/Apps` folder, with your file manager or from a terminal.
+Plug the watch in over USB and copy `cadran.prg` (in `bin/` if you built it) into its `GARMIN/Apps` folder, with your file manager or from a terminal.
 
 On Linux with GVfs (GNOME and others):
 
@@ -69,13 +71,13 @@ gio copy bin/cadran.prg /run/user/$UID/gvfs/mtp:host=091e_*/"Internal Storage"/G
 
 On WSL2, copy it from Windows Explorer.
 
-### 4. Select it
+### Select it
 
 1. Unplug the watch. It installs the watch face at that point, and the file disappears from `GARMIN/Apps`: that is expected.
 2. Hold **UP/MENU** (middle left button) and open **Watch Face**.
 3. Scroll to **Cadran** and apply it.
 
-To update, repeat steps 2 and 3.
+To update, copy the new `cadran.prg` the same way.
 
 ## Good to know
 
@@ -89,6 +91,7 @@ To update, repeat steps 2 and 3.
 | Command | |
 | --- | --- |
 | `make build` | compile `bin/cadran.prg` |
+| `make release` | same, without debug information (which includes local file paths) |
 | `make sim` | open the Garmin simulator |
 | `make run` | build and load the watch face in the simulator |
 | `make assets` | redraw the dial, icons and fonts, then the preview below (needs Pillow, numpy and cairocffi) |
@@ -112,8 +115,8 @@ The fonts are bitmaps that hold only the characters listed at the end of `tools/
 
 The simulator in SDK 8.4.1 is linked against `webkit2gtk-4.0` and `libsoup-2.4`, which Arch and other recent distributions no longer ship, so `make sim` may fail to start. Building and installing on the watch do not need it.
 
-## Credits
+## License
 
-Typeface: [Jost](https://indestructibletype.com/Jost.html), under the SIL Open Font License ([`fonts-src/OFL.txt`](fonts-src/OFL.txt)).
+[MIT](LICENSE), except the typeface: [Jost](https://indestructibletype.com/Jost.html), under the SIL Open Font License ([`fonts-src/OFL.txt`](fonts-src/OFL.txt)).
 
 This project is not affiliated with Garmin.
