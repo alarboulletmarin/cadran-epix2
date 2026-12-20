@@ -2,6 +2,10 @@
 
 An analog watch face for the Garmin epix (Gen 2), drawn for its 416 x 416 AMOLED screen.
 
+![Cadran on a sports watch](docs/hero.jpg)
+
+<sub>3D render made in Blender on a generic watch model, not a photo of an epix.</sub>
+
 ![Morning, rain, night with a low battery, and always-on mode](docs/simulator.png)
 
 <sub>Captured in the Garmin simulator with sample values. From left to right: day, rain, night with a low battery, always-on.</sub>
@@ -95,6 +99,7 @@ To update, copy the new `cadran.prg` the same way.
 | `make sim` | open the Garmin simulator |
 | `make run` | build and load the watch face in the simulator |
 | `make assets` | redraw the dial, icons and fonts, then the preview below (needs Pillow, numpy and cairocffi) |
+| `make hero` | render the first image of this page (needs Blender, ImageMagick and the packages above) |
 | `make package` | build `bin/cadran.iq` for a private beta on the Connect IQ store |
 
 | File | |
