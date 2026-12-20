@@ -1,6 +1,6 @@
 # Cadran
 
-Cadran pour Garmin epix (Gen 2), 416 x 416 AMOLED. Analogique : aiguilles, date, météo, course du soleil (point rouge du lever au coucher, blanc la nuit), pas, distance du jour (marche et course), fréquence cardiaque, étages.
+Cadran pour Garmin epix (Gen 2), 416 x 416 AMOLED. Analogique : aiguilles, date, météo, course du soleil (point rouge du lever au coucher, blanc la nuit), pas, distance du jour (marche et course), fréquence cardiaque, étages, batterie (rouge sous 20 %).
 
 ## Installer les outils (une fois)
 

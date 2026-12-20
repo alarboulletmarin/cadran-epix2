@@ -19,12 +19,15 @@ class CadranView extends WatchUi.WatchFace {
     private const RED = 0xFF4A32;
     private const BLACK = 0x000000;
 
-    private const MONTHS = ["Jan", "Fev", "Mar", "Avr", "Mai", "Juin", "Juil", "Aout", "Sep", "Oct", "Nov", "Dec"] as Array<String>;
+    private const LOW_BATTERY = 20;    // % : en dessous, la batterie passe au rouge
+
+    private const MONTHS = ["jan", "fév", "mar", "avr", "mai", "juin", "juil", "août", "sep", "oct", "nov", "déc"] as Array<String>;
     private const DAYS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"] as Array<String>;
 
     private var _asleep as Boolean = false;
     private var _minute as Number = -1;
     private var _date as String = "";
+    private var _battery as Number = 100;
     private var _iconId as ResourceId or Null = null;
     private var _icon as BitmapResource or Null = null;
 
@@ -76,13 +79,15 @@ class CadranView extends WatchUi.WatchFace {
         drawStat(dc, 292, 220, Stats.heartRate(), "bpm");
         drawStat(dc, 158, 290, Stats.distance(), "km");
         drawStat(dc, 258, 290, Stats.floors(), "étages");
+        drawBattery(dc);
         drawHands(dc, now, clock.sec);
     }
 
     private function refresh(now as Number) as Void {
         Sky.refresh();
         var day = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-        _date = MONTHS[(day.month as Number) - 1] + " " + day.day + ", " + DAYS[(day.day_of_week as Number) - 1];
+        _date = DAYS[(day.day_of_week as Number) - 1] + " " + day.day + " " + MONTHS[(day.month as Number) - 1];
+        _battery = System.getSystemStats().battery.toNumber();
 
         var id = iconFor(Sky.kind, Sky.isDay(now));
         if (id != _iconId) {
@@ -146,6 +151,17 @@ class CadranView extends WatchUi.WatchFace {
         dc.drawBitmap(x, 91, icon);
         dc.setColor(INK, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x + 38, 120 - VALUE_BASE, _value, s, Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    private function drawBattery(dc as Graphics.Dc) as Void {
+        var s = _battery.toString() + " %";
+        var x = C - (32 + dc.getTextWidthInPixels(s, _small)) / 2;
+        dc.setColor(_battery < LOW_BATTERY ? RED : SOFT, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawRoundedRectangle(x, 335, 22, 12, 3);
+        dc.fillRectangle(x + 23, 338, 2, 6);
+        dc.fillRectangle(x + 3, 338, 16 * _battery / 100, 6);
+        dc.drawText(x + 32, 348 - SMALL_BASE, _small, s, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     private function drawHands(dc as Graphics.Dc, now as Number, sec as Number) as Void {

@@ -92,4 +92,4 @@ if __name__ == "__main__":
     L = "abcdefghijklmnopqrstuvwxyz"
     font("value", "Jost-500.ttf", 33, "0123456789 ,.-°")
     font("date", "Jost-400.ttf", 26, " ,0123456789" + L.upper() + L + "éûÉ")
-    font("small", "Jost-400.ttf", 21, L + "é")
+    font("small", "Jost-400.ttf", 21, L + "é 0123456789%")

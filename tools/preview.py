@@ -22,7 +22,7 @@ def hand(c, a, r0, r1, w, col):
     c.set_line_cap(C.LINE_CAP_ROUND); c.set_line_width(w); c.set_source_rgb(*rgb(col))
     c.move_to(208 + r0 * math.sin(a), 208 - r0 * math.cos(a)); c.line_to(208 + r1 * math.sin(a), 208 - r1 * math.cos(a)); c.stroke()
 def stat(im, x, y, v, l): V.draw(im, x, y, v, INK); M.draw(im, x, y + 22, l, SOFT)
-def face(n, sec, wx, deg, date="Dec 20, Dim", st=("8 432", "62", "6,2", "12"), rise=480, set_=1015):
+def face(n, sec, wx, deg, date="Dim 20 déc", st=("8 432", "62", "6,2", "12"), rise=480, set_=1015, bat=76):
     im = Image.open(f"{ROOT}/resources/drawables/dial.png").convert("RGB"); day = rise <= n < set_
     a, b = (rise, set_) if day else (set_, rise); p = ((n - a) % 1440) / ((b - a) % 1440)
     def arc(c):
@@ -34,6 +34,10 @@ def face(n, sec, wx, deg, date="Dec 20, Dim", st=("8 432", "62", "6,2", "12"), r
     ic = Image.open(f"{ROOT}/resources/drawables/wx_{wx}.png"); t = f"{deg}°"; x = 208 - (34 + 4 + V.w(t)) // 2; im.paste(ic, (x, 91), ic); V.draw(im, x + 38, 120, t, INK, "l")
     D.draw(im, 208, 160, date, INK)
     stat(im, 124, 220, st[0], "pas"); stat(im, 292, 220, st[1], "bpm"); stat(im, 158, 290, st[2], "km"); stat(im, 258, 290, st[3], "étages")
+    t = f"{bat} %"; x = 208 - (32 + M.w(t)) // 2; d = ImageDraw.Draw(im); col = RED if bat < 20 else SOFT
+    d.rounded_rectangle((x, 335, x + 21, 346), 3, outline=col, width=2); d.rectangle((x + 23, 338, x + 24, 343), fill=col)
+    if bat >= 7: d.rectangle((x + 3, 338, x + 2 + 16 * bat // 100, 343), fill=col)
+    M.draw(im, x + 32, 348, t, col, "l")
     def hands(c):
         h, m, s = math.radians(n / 2), math.radians(n % 60 * 6), math.radians(sec * 6)
         for ang, r1, w in ((h, 82, 10), (m, 140, 7)):
@@ -56,6 +60,6 @@ def check():
     print(f"veille : {100 * big / (math.pi * 208 ** 2):.1f} % de pixels allumés au pire (limite 10), {worst} min d'affilée au plus (limite 3)")
 if __name__ == "__main__":
     check(); G = 28; sh = Image.new("RGB", (2 * 416 + 3 * G, 2 * 416 + 3 * G), (40, 41, 45))
-    for i, s in enumerate((face(609, 31, "sun", 14), face(853, 5, "rain", 11), face(1325, 44, "moon", 8, st=("14 906", "54", "11,8", "19")), aod(609))): sh.paste(s, (G + i % 2 * (416 + G), G + i // 2 * (416 + G)), rnd())
+    for i, s in enumerate((face(609, 31, "sun", 14), face(853, 5, "rain", 11), face(1325, 44, "moon", 8, st=("14 906", "54", "11,8", "19"), bat=18), aod(609))): sh.paste(s, (G + i % 2 * (416 + G), G + i // 2 * (416 + G)), rnd())
     sh.save(f"{ROOT}/apercu.png")
     w = Image.new("RGB", (34 * 9 * 3, 102)); [w.paste(Image.open(f"{ROOT}/resources/drawables/wx_{k}.png").resize((102, 102)), (i * 102, 0)) for i, k in enumerate("sun moon partly cloud rain snow storm fog wind".split())]; w.save("/tmp/wx.png")
