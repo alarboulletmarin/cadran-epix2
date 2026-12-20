@@ -13,6 +13,11 @@ run: build
 sim:
 	"$(BIN)/connectiq" &
 
+# Same as build, without debug information (it holds local file paths)
+release: $(KEY)
+	@mkdir -p bin
+	"$(BIN)/monkeyc" -r -d $(DEVICE) -f monkey.jungle -o bin/cadran.prg -y $(KEY) -w
+
 # Package for a private beta on the Connect IQ store
 package: $(KEY)
 	@mkdir -p bin
@@ -28,4 +33,4 @@ $(KEY):
 	openssl genrsa -out $(KEY:.der=.pem) 4096
 	openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt -in $(KEY:.der=.pem) -out $(KEY)
 
-.PHONY: build run sim package assets
+.PHONY: build release run sim package assets
