@@ -5,15 +5,15 @@ import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.Weather;
 
-// Météo, température, lever et coucher du soleil.
+// Weather, temperature, sunrise and sunset.
 module Sky {
     enum { CLEAR, PARTLY, CLOUDY, RAIN, STORM, SNOW, FOG, WIND, UNKNOWN }
 
-    const MAX_AGE = 3 * 3600;    // s : au-delà, la météo est jugée périmée
+    const MAX_AGE = 3 * 3600;    // s: older weather is considered stale
 
     var kind as Number = UNKNOWN;
     var temperature as Number or Null = null;
-    var rise as Number = 7 * 60 + 30;   // min depuis minuit, valeurs par défaut sans position
+    var rise as Number = 7 * 60 + 30;   // minutes since midnight, defaults without a position
     var set as Number = 18 * 60 + 30;
     var _sunDay as Number = -1;
 
@@ -67,7 +67,7 @@ module Sky {
             case Weather.CONDITION_UNKNOWN:
                 return UNKNOWN;
         }
-        // Le reste est une forme de pluie : averses, bruine, grêle, pluie et neige mêlées...
+        // Everything else is some form of rain: showers, drizzle, hail, sleet...
         return RAIN;
     }
 
@@ -75,14 +75,14 @@ module Sky {
         return now >= rise && now < set;
     }
 
-    // Avancement du jour (lever -> coucher) ou de la nuit (coucher -> lever), de 0 à 1.
+    // Progress through the day (sunrise -> sunset) or the night (sunset -> sunrise), from 0 to 1.
     function progress(now as Number) as Float {
         var from = isDay(now) ? rise : set;
         var to = isDay(now) ? set : rise;
         return ((now - from + 1440) % 1440).toFloat() / ((to - from + 1440) % 1440);
     }
 
-    // À appeler une fois par minute.
+    // Call once a minute.
     function refresh() as Void {
         kind = UNKNOWN;
         temperature = null;

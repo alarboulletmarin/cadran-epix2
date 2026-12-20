@@ -6,19 +6,19 @@ build: $(KEY)
 	@mkdir -p bin
 	"$(BIN)/monkeyc" -d $(DEVICE) -f monkey.jungle -o bin/cadran.prg -y $(KEY) -w
 
-# Ouvrir d'abord le simulateur : make sim
+# Open the simulator first: make sim
 run: build
 	"$(BIN)/monkeydo" bin/cadran.prg $(DEVICE)
 
 sim:
 	"$(BIN)/connectiq" &
 
-# Paquet pour la bêta privée
+# Package for a private beta on the Connect IQ store
 package: $(KEY)
 	@mkdir -p bin
 	"$(BIN)/monkeyc" -e -r -f monkey.jungle -o bin/cadran.iq -y $(KEY) -w
 
-# Nécessite Pillow, numpy et cairocffi
+# Needs Pillow, numpy and cairocffi
 assets:
 	python3 tools/gen_assets.py
 	python3 tools/preview.py

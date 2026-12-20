@@ -1,4 +1,4 @@
-"""Génère le cadran, les icônes météo et les polices (cairocffi, Pillow, numpy)."""
+"""Generates the dial, the weather icons and the fonts (cairocffi, Pillow, numpy)."""
 import math, os
 import cairocffi as C
 import numpy as np
@@ -26,7 +26,7 @@ def dial():
     for i, n in enumerate("XII I II III IV V VI VII VIII IX X XI".split()):
         m = Image.new("L", (416 * S, 416 * S)); d = ImageDraw.Draw(m)
         w = sum(f.getlength(ch) + 1.5 * S for ch in n) - 1.5 * S; x = 208 * S - w / 2
-        flip = 4 <= i <= 8                       # bas du cadran : chiffres tournés vers le lecteur
+        flip = 4 <= i <= 8                       # bottom of the dial: numerals face the reader
         y = (208 + 171 if flip else 208 - 171) * S
         for ch in n: d.text((x, y), ch, font=f, fill=255, anchor="lm"); x += f.getlength(ch) + 1.5 * S
         m = m.rotate(-(i * 30 + (180 if flip else 0)), Image.BICUBIC).resize((416, 416), Image.LANCZOS)
@@ -64,7 +64,7 @@ def wind(c):
     c.new_path(); c.move_to(5, 20); c.line_to(25, 20); c.arc(25, 24, 4, -math.pi / 2, math.pi * .8); c.stroke()
 
 def font(name, ttf, size, chars):
-    """BMFont : .fnt texte + PNG en niveaux de gris, blanc sur noir."""
+    """BMFont: text .fnt + greyscale PNG, white on black."""
     f = ImageFont.truetype(f"{SRC}/{ttf}", size); box = {ch: f.getbbox(ch, anchor="ls") for ch in chars}
     cap = -f.getbbox("0", anchor="ls")[1]; up = max(-b[1] for b in box.values()) + 1; dn = max(b[3] for b in box.values()) + 1
     page = Image.new("L", (512, 512)); d = ImageDraw.Draw(page); x = y = 0; rows = []; h = up + dn
@@ -80,7 +80,7 @@ def font(name, ttf, size, chars):
         f'info face="{name}" size={size} bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1 outline=0\n'
         f'common lineHeight={h} base={up} scaleW=512 scaleH={H} pages=1 packed=0 alphaChnl=1 redChnl=0 greenChnl=0 blueChnl=0\n'
         f'page id=0 file="{name}_0.png"\nchars count={len(rows)}\n' + "\n".join(rows) + "\n")
-    print(f"{name}: ligne de base {up}, hauteur des chiffres {cap}")
+    print(f"{name}: baseline {up}, digit height {cap}")
 
 if __name__ == "__main__":
     for p in (DRAW, FONTS): os.makedirs(p, exist_ok=True)

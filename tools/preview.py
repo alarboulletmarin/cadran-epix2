@@ -1,4 +1,4 @@
-"""Simule le cadran hors montre avec les fichiers et coordonnées de CadranView.mc, et contrôle la veille AMOLED."""
+"""Draws the watch face off the watch, with the files and coordinates of CadranView.mc, and checks the always-on mode."""
 import math, os, re, sys
 import cairocffi as C
 import numpy as np
@@ -57,9 +57,9 @@ def check():
     run = np.zeros((416, 416), int); worst = big = 0
     for n in range(1445):
         l = np.asarray(aod(n % 1440)).max(2) > 0; run = (run + 1) * l; worst = max(worst, run.max()); big = max(big, l.sum())
-    print(f"veille : {100 * big / (math.pi * 208 ** 2):.1f} % de pixels allumés au pire (limite 10), {worst} min d'affilée au plus (limite 3)")
+    print(f"always-on: {100 * big / (math.pi * 208 ** 2):.1f} % of pixels lit at worst (limit 10), {worst} min in a row at most (limit 3)")
 if __name__ == "__main__":
     check(); G = 28; sh = Image.new("RGB", (2 * 416 + 3 * G, 2 * 416 + 3 * G), (40, 41, 45))
     for i, s in enumerate((face(609, 31, "sun", 14), face(853, 5, "rain", 11), face(1325, 44, "moon", 8, st=("14 906", "54", "11,8", "19"), bat=18), aod(609))): sh.paste(s, (G + i % 2 * (416 + G), G + i // 2 * (416 + G)), rnd())
-    sh.save(f"{ROOT}/apercu.png")
+    sh.save(f"{ROOT}/docs/preview.png")
     w = Image.new("RGB", (34 * 9 * 3, 102)); [w.paste(Image.open(f"{ROOT}/resources/drawables/wx_{k}.png").resize((102, 102)), (i * 102, 0)) for i, k in enumerate("sun moon partly cloud rain snow storm fog wind".split())]; w.save("/tmp/wx.png")

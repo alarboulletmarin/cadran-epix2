@@ -1,41 +1,119 @@
 # Cadran
 
-Cadran pour Garmin epix (Gen 2), 416 x 416 AMOLED. Analogique : aiguilles, date, météo, course du soleil (point rouge du lever au coucher, blanc la nuit), pas, distance du jour (marche et course), fréquence cardiaque, étages, batterie (rouge sous 20 %).
+An analog watch face for the Garmin epix (Gen 2), drawn for its 416 x 416 AMOLED screen.
 
-## Installer les outils (une fois)
+![Morning, rain, night with a low battery, and always-on mode](docs/simulator.png)
 
-Java est requis. Le gestionnaire vient de <https://github.com/lindell/connect-iq-sdk-manager-cli> ; la connexion demande un compte Garmin.
+<sub>Captured in the Garmin simulator with sample values. From left to right: day, rain, night with a low battery, always-on.</sub>
+
+- **Time**: hour, minute and second hands on a Roman numeral dial.
+- **Sun**: a red dot travels along the arc from sunrise to sunset. At night it turns white and runs from sunset to sunrise.
+- **Weather**: current conditions and temperature.
+- **Today**: steps, distance (walking and running), floors climbed.
+- **Heart rate** and **battery**, which turns red below 20 %.
+- **Always-on mode**: outlined hands and twelve markers, with at most 0.7 % of the pixels lit.
+
+The text on the watch face is in French.
+
+## Supported watches
+
+| Watch | `DEVICE` | Status |
+| --- | --- | --- |
+| epix (Gen 2) | `epix2` (default) | installed on a real watch |
+| epix Pro (Gen 2) 47 mm | `epix2pro47mm` | builds, not tested on a watch |
+
+## Install
+
+There is no prebuilt download: you build the watch face, then copy it to the watch over USB.
+
+### 1. Set up the tools (once)
+
+You need Java, `make`, OpenSSL and a free Garmin account.
+
+Get [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli) from its [releases page](https://github.com/lindell/connect-iq-sdk-manager-cli/releases) and put the binary somewhere on your `PATH`. On 64-bit Linux:
 
 ```bash
-curl -s https://raw.githubusercontent.com/lindell/connect-iq-sdk-manager-cli/master/install.sh | sh
-connect-iq-sdk-manager agreement view
+curl -LO https://github.com/lindell/connect-iq-sdk-manager-cli/releases/download/v0.8.4/connect-iq-sdk-manager-cli_0.8.4_Linux_x86_64.tar.gz
+tar -xzf connect-iq-sdk-manager-cli_0.8.4_Linux_x86_64.tar.gz connect-iq-sdk-manager
+install -Dm755 connect-iq-sdk-manager ~/.local/bin/connect-iq-sdk-manager
+```
+
+Then, from this repository, download the SDK and the watch profiles:
+
+```bash
+connect-iq-sdk-manager agreement view      # read Garmin's licence
 connect-iq-sdk-manager agreement accept
-connect-iq-sdk-manager login
-connect-iq-sdk-manager sdk set ^8
+connect-iq-sdk-manager login               # prints a local address: open it to sign in
+connect-iq-sdk-manager sdk set '^8'
 connect-iq-sdk-manager device download --manifest=manifest.xml --include-fonts
 ```
 
-## Compiler et installer
+### 2. Build
 
 ```bash
-make build      # crée bin/cadran.prg (et une clé développeur si besoin)
-make sim        # ouvre le simulateur
-make run        # lance le cadran dedans
+make build                         # epix (Gen 2)
+make build DEVICE=epix2pro47mm     # epix Pro 47 mm
 ```
 
-Brancher la montre en USB, copier `bin/cadran.prg` dans `GARMIN/Apps`, débrancher, puis choisir « Cadran » dans les cadrans. Sous WSL2, faire la copie depuis l'Explorateur Windows.
+This creates `bin/cadran.prg`. The first build also creates a signing key in `~/.connectiq/`. **Back that key up**: updates have to be signed with the same one.
 
-Pour l'epix Pro 47 mm : `make build DEVICE=epix2pro47mm`.
+### 3. Copy to the watch
 
-## Bon à savoir
+Plug the watch in over USB and copy `bin/cadran.prg` into its `GARMIN/Apps` folder, with your file manager or from a terminal.
 
-- La météo vient du téléphone via Garmin Connect. Au-delà de 3 h sans mise à jour, le cadran affiche « -- » sans icône.
-- L'autorisation de position ne sert qu'au calcul du lever et du coucher du soleil. Sans elle : 7 h 30 et 18 h 30.
-- En veille : aiguilles en contour et douze repères, une ligne de pixels sur deux, alternée chaque minute pour protéger l'AMOLED.
+On Linux with GVfs (GNOME and others):
 
-## Modifier
+```bash
+gio copy bin/cadran.prg /run/user/$UID/gvfs/mtp:host=091e_*/"Internal Storage"/GARMIN/Apps/cadran.prg
+```
 
-- `source/CadranView.mc` : mise en page. `source/Sky.mc` : météo et soleil. `source/Stats.mc` : mesures.
-- `tools/gen_assets.py` : cadran, icônes, polices. `tools/preview.py` : aperçu et contrôle de la veille (`make assets`).
+On WSL2, copy it from Windows Explorer.
 
-Police : Jost, licence OFL (`fonts-src/OFL.txt`).
+### 4. Select it
+
+1. Unplug the watch. It installs the watch face at that point, and the file disappears from `GARMIN/Apps`: that is expected.
+2. Hold **UP/MENU** (middle left button) and open **Watch Face**.
+3. Scroll to **Cadran** and apply it.
+
+To update, repeat steps 2 and 3.
+
+## Good to know
+
+- Weather comes from the phone through Garmin Connect. After 3 hours without an update, the watch face shows `--` and no icon.
+- The positioning permission is only used to work out sunrise and sunset. Without a position, they default to 7:30 and 18:30.
+- In always-on mode, every other row of pixels is off, and the rows swap each minute to protect the AMOLED panel.
+- The always-on display uses noticeably more battery than waking the screen with a wrist gesture.
+
+## Development
+
+| Command | |
+| --- | --- |
+| `make build` | compile `bin/cadran.prg` |
+| `make sim` | open the Garmin simulator |
+| `make run` | build and load the watch face in the simulator |
+| `make assets` | redraw the dial, icons and fonts, then the preview below (needs Pillow, numpy and cairocffi) |
+| `make package` | build `bin/cadran.iq` for a private beta on the Connect IQ store |
+
+| File | |
+| --- | --- |
+| `source/CadranView.mc` | layout and drawing |
+| `source/Sky.mc` | weather, sunrise and sunset |
+| `source/Stats.mc` | steps, distance, floors, heart rate |
+| `tools/gen_assets.py` | generates the dial, icons and bitmap fonts |
+| `tools/preview.py` | draws the preview and checks the always-on limits |
+
+The fonts are bitmaps that hold only the characters listed at the end of `tools/gen_assets.py`. If you add text with a new character, add it there and run `make assets`.
+
+`tools/preview.py` draws the watch face without the SDK. It repeats the coordinates of `CadranView.mc`, so change both together.
+
+![Preview drawn by tools/preview.py](docs/preview.png)
+
+### Simulator on recent Linux distributions
+
+The simulator in SDK 8.4.1 is linked against `webkit2gtk-4.0` and `libsoup-2.4`, which Arch and other recent distributions no longer ship, so `make sim` may fail to start. Building and installing on the watch do not need it.
+
+## Credits
+
+Typeface: [Jost](https://indestructibletype.com/Jost.html), under the SIL Open Font License ([`fonts-src/OFL.txt`](fonts-src/OFL.txt)).
+
+This project is not affiliated with Garmin.

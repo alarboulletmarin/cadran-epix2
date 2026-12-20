@@ -7,7 +7,7 @@ import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 
 class CadranView extends WatchUi.WatchFace {
-    // Écran 416 x 416. Lignes de base des polices : voir la sortie de tools/gen_assets.py.
+    // 416 x 416 screen. Font baselines: see the output of tools/gen_assets.py.
     private const C = 208;
     private const VALUE_BASE = 26;
     private const DATE_BASE = 26;
@@ -19,7 +19,7 @@ class CadranView extends WatchUi.WatchFace {
     private const RED = 0xFF4A32;
     private const BLACK = 0x000000;
 
-    private const LOW_BATTERY = 20;    // % : en dessous, la batterie passe au rouge
+    private const LOW_BATTERY = 20;    // %: below this, the battery turns red
 
     private const MONTHS = ["jan", "fév", "mar", "avr", "mai", "juin", "juil", "août", "sep", "oct", "nov", "déc"] as Array<String>;
     private const DAYS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"] as Array<String>;
@@ -54,7 +54,7 @@ class CadranView extends WatchUi.WatchFace {
         WatchUi.requestUpdate();
     }
 
-    // Une fois par seconde poignet levé, une fois par minute en veille.
+    // Once a second with the wrist raised, once a minute in always-on mode.
     function onUpdate(dc as Graphics.Dc) as Void {
         dc.setAntiAlias(true);
         dc.setColor(BLACK, BLACK);
@@ -120,7 +120,7 @@ class CadranView extends WatchUi.WatchFace {
         text(dc, x, y + 22 - SMALL_BASE, _small, label, SOFT);
     }
 
-    // Du lever au coucher le point est rouge ; la nuit il devient blanc et va du coucher au lever.
+    // From sunrise to sunset the dot is red; at night it turns white and runs from sunset to sunrise.
     private function drawSunArc(dc as Graphics.Dc, now as Number) as Void {
         var p = Sky.progress(now);
         dc.setPenWidth(2);
@@ -176,7 +176,7 @@ class CadranView extends WatchUi.WatchFace {
         dc.fillCircle(C, C, 2);
     }
 
-    // Aiguille : tige fine au centre, bâton arrondi ensuite, liseré noir pour rester lisible sur les textes.
+    // Hand: thin stem at the centre, then a rounded baton, with a black outline to stay readable over text.
     private function baton(dc as Graphics.Dc, angle as Decimal, length as Number, width as Number) as Void {
         bar(dc, angle, 26, length, width + 6, BLACK);
         bar(dc, angle, 0, 26, 3, INK);
@@ -202,8 +202,8 @@ class CadranView extends WatchUi.WatchFace {
         }
     }
 
-    // AMOLED en veille : aiguilles en contour et douze repères. Une ligne sur deux est éteinte, en alternance
-    // chaque minute : aucun pixel ne reste allumé deux minutes de suite (Garmin coupe l'écran au-delà de trois).
+    // AMOLED always-on: outlined hands and twelve markers. Every other row is off, alternating each
+    // minute: no pixel stays lit two minutes in a row (Garmin turns the screen off beyond three).
     private function drawAlwaysOn(dc as Graphics.Dc, now as Number) as Void {
         for (var i = 0; i < 12; i++) {
             bar(dc, Math.toRadians(i * 30), 188, 198, 3, SOFT);

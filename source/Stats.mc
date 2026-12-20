@@ -2,7 +2,7 @@ import Toybox.Activity;
 import Toybox.ActivityMonitor;
 import Toybox.Lang;
 
-// Les quatre mesures du jour, déjà mises en forme. "--" quand la montre n'a pas la valeur.
+// The four daily stats, already formatted. "--" when the watch has no value.
 module Stats {
     const NONE = "--";
 
@@ -16,7 +16,7 @@ module Stats {
         return n < 1000 ? n.toString() : (n / 1000).toString() + " " + (n % 1000).format("%03d");
     }
 
-    // Distance du jour, marche et course confondues. Garmin la donne en centimètres.
+    // Distance of the day, walking and running together. Garmin gives it in centimetres.
     function distance() as String {
         var cm = ActivityMonitor.getInfo().distance;
         return cm == null ? NONE : kilometres(cm);
