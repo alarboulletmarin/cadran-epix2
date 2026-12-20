@@ -1,0 +1,13 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher.png"/>
+    <bitmap id="Dial" filename="dial.png" dithering="none"/>
+    <bitmap id="Sun" filename="wx_sun.png" packingFormat="png"/>
+    <bitmap id="Moon" filename="wx_moon.png" packingFormat="png"/>
+    <bitmap id="Partly" filename="wx_partly.png" packingFormat="png"/>
+    <bitmap id="Cloud" filename="wx_cloud.png" packingFormat="png"/>
+    <bitmap id="Rain" filename="wx_rain.png" packingFormat="png"/>
+    <bitmap id="Snow" filename="wx_snow.png" packingFormat="png"/>
+    <bitmap id="Storm" filename="wx_storm.png" packingFormat="png"/>
+    <bitmap id="Fog" filename="wx_fog.png" packingFormat="png"/>
+    <bitmap id="Wind" filename="wx_wind.png" packingFormat="png"/>
+</drawables>
